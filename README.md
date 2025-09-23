@@ -1,4 +1,6 @@
-# AzureTerraform# 🚀 Provisionamento de VM IaaS no Azure (São Paulo)
+# AzureTerraform 
+
+Provisionamento de VM IaaS no Azure (São Paulo)
 
 Este repositório contém um conjunto de arquivos Terraform para aprovisionar uma máquina virtual (IaaS) no Microsoft Azure, na região **Brazil South (São Paulo)**, com disco SSD Premium e pós-configuração automatizada (hostname, criação de pastas, compartilhamento e instalação de recurso extra).
 
@@ -11,7 +13,6 @@ azure-iaas/
 ├── outputs.tf # Saídas importantes (ex: IP público)
 └── custom_script.ps1 # Script PowerShell executado na inicialização
 
-markdown
 Copiar código
 
 ## 📝 O que este pacote faz
@@ -33,14 +34,14 @@ Copiar código
 
 ## ⚙️ Variáveis principais (`variables.tf`)
 
-| Variável             | Descrição                                 | Exemplo                            |
-|----------------------|-------------------------------------------|------------------------------------|
+| Variável             | Descrição                                 | Exemplo                           |
+|----------------------|-------------------------------------------|-----------------------------------|
 | `admin_username`     | Usuário administrador da VM               | `azureuser`                       |
 | `admin_password`     | Senha administrador (alterar em produção) | `P@ssword123456!`                 |
 | `region`             | Região Azure                              | `Brazil South`                    |
-| `compartment_id`     | Não usado (Azure não requer)              |                                    |
+| `compartment_id`     | Não usado (Azure não requer)              |                                   |
 
-> ## **Importante:** Altere a senha do administrador antes de usar em produção.
+ ## **Importante:** Altere a senha do administrador antes de usar em produção.
 
 ## 🚀 Como usar
 
