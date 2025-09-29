@@ -135,7 +135,14 @@ Troque azurerm_windows_virtual_machine por azurerm_linux_virtual_machine e conve
 Este exemplo está disponibilizado “as‑is” sob a licença MIT. Consulte o arquivo LICENSE para detalhes e sinta‑se à vontade para adaptar o código às políticas de segurança da sua organização.
 
 Links úteis
-Provider AzureRM – Terraform Registry https://registry.terraform.io/providers/hashicorp/azurerm/latest
-Documentação oficial da Azure CLI https://learn.microsoft.com/pt-br/cli/azure/?view=azure-cli-latest
-Guia de extensões de máquinas virtuais (Custom Script Extension) https://learn.microsoft.com/pt-br/azure/virtual-machines/extensions/custom-script-windows
-Azure Key Vault – gerenciamento de segredos https://learn.microsoft.com/pt-br/azure/key-vault/secrets/
+Provider AzureRM – Terraform Registry: 
+https://registry.terraform.io/providers/hashicorp/azurerm/latest
+
+Documentação oficial da Azure CLI: 
+https://learn.microsoft.com/pt-br/cli/azure/?view=azure-cli-latest
+
+Guia de extensões de máquinas virtuais (Custom Script Extension):
+https://learn.microsoft.com/pt-br/azure/virtual-machines/extensions/custom-script-windows
+
+Azure Key Vault – gerenciamento de segredos:
+https://learn.microsoft.com/pt-br/azure/key-vault/secrets/
