@@ -60,23 +60,23 @@ A VM recebe hostname, pasta compartilhada e o IIS pré‑instalado por meio de u
 
 ##  Como usar
 
-# 1️ Clone o repositório ou copie os arquivos para uma pasta local
+# 1️-  Clone o repositório ou copie os arquivos para uma pasta local
 git clone https://github.com/seu-usuario/azure-iaas.git
 cd azure-iaas
 
-# 2️ Crie (ou ajuste) o arquivo terraform.tfvars com os valores desejados
+# 2️-  Crie (ou ajuste) o arquivo terraform.tfvars com os valores desejados
 cat > terraform.tfvars <<EOF
 admin_username = "azureuser"
 admin_password = "SuaSenhaSegura123!"
 EOF
 
-# 3️ Inicialize o provider e baixe plugins
+# 3️-  Inicialize o provider e baixe plugins
 terraform init
 
-# 4️ Visualize o que será criado
+# 4️-  Visualize o que será criado
 terraform plan -var-file="terraform.tfvars"
 
-# 5️ Aplique a infraestrutura
+# 5️-  Aplique a infraestrutura
 terraform apply -var-file="terraform.tfvars"
 # Digite "yes" quando solicitado
 
