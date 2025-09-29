@@ -1,13 +1,36 @@
-# Alterar hostname
-Rename-Computer -NewName "SRV-SAO-PAULO" -Force -Restart
+# ==============================
+# custom_script.ps1
+# ==============================
+# 1️ Altera o hostname
+$desiredHostname = "SRV-SAO-PAULO"
+Rename-Computer -NewName $desiredHostname -Force -Restart
 
-# Criar diretório
-New-Item -ItemType Directory -Path "C:\Dados" -Force
+# 2️ Cria pasta de dados
+$folderPath = "C:\Dados"
+if (-Not (Test-Path -Path $folderPath)) {
+    New-Item -Path $folderPath -ItemType Directory | Out-Null
+    Write-Host "Pasta $folderPath criada."
+} else {
+    Write-Host "Pasta $folderPath já existe."
+}
 
-# Compartilhar diretório
-New-SmbShare -Name "Dados" -Path "C:\Dados" -FullAccess "Everyone"
+# 3️ Compartilha a pasta (permite acesso total)
+$shareName = "Dados"
+if (-Not (Get-SmbShare -Name $shareName -ErrorAction SilentlyContinue)) {
+    New-SmbShare -Name $shareName -Path $folderPath -FullAccess "Everyone"
+    Write-Host "Compartilhamento $shareName criado."
+} else {
+    Write-Host "Compartilhamento $shareName já existe."
+}
 
-# Instalar recurso extra: IIS
-Install-WindowsFeature -name Web-Server -IncludeManagementTools
+# 4️ Instala o IIS (Feature opcional)
+Write-Host "Instalando IIS..."
+Install-WindowsFeature -Name Web-Server -IncludeManagementTools
 
-Write-Host "Configuração inicial concluída."
+# 5️ (Opcional) cria um site teste no IIS apontando para C:\Dados
+Import-Module WebAdministration
+$siteName = "SiteTeste"
+if (-Not (Get-Website -Name $siteName -ErrorAction SilentlyContinue)) {
+    New-Item -Path "IIS:\Sites\$siteName" -PhysicalPath $folderPath -BindingInformation "*:80:"
+    Write-Host "Site $siteName criado."
+}
