@@ -7,6 +7,7 @@ Este repositório contém um conjunto de arquivos Terraform para aprovisionar um
 ## 📂 Estrutura do projeto
 
 azure-iaas/
+
 │
 
 ├── main.tf # Infraestrutura Azure: RG, VNET, NIC, VM
