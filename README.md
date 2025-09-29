@@ -32,6 +32,7 @@ A VM recebe hostname, pasta compartilhada e o IIS pré‑instalado por meio de u
 | **IIS** | Instalado como feature extra, permitindo teste rápido de um site web. |
 | **IP público** | Exportado via `terraform output vm_public_ip`. |
 
+
 ## 🔧 Pré-requisitos
 
 | Item | Detalhe |
@@ -41,6 +42,7 @@ A VM recebe hostname, pasta compartilhada e o IIS pré‑instalado por meio de u
 | Azure CLI | Instalado e autenticado (`az login`). |
 | PowerShell | Para revisar/ajustar o script localmente (PowerShell 7+ recomendado). |
 | (Opcional) Azure Key Vault | Para armazenar a senha do administrador de forma segura. |
+
 
 
 ## ⚙️ Variáveis principais (`variables.tf`)
@@ -56,32 +58,30 @@ A VM recebe hostname, pasta compartilhada e o IIS pré‑instalado por meio de u
 
 > **Importante:** nunca commit a senha em repositórios públicos. Em produção, recupere‑a de um **Key Vault** ou de variáveis de ambiente.
 
- ## **Importante:** Altere a senha do administrador antes de usar em produção.
 
-##  Como usar
+## 🕹️ Como usar
 
-# 1️-  Clone o repositório ou copie os arquivos para uma pasta local
+# 1️⃣  Clone o repositório ou copie os arquivos para uma pasta local
 git clone https://github.com/seu-usuario/azure-iaas.git
 cd azure-iaas
 
-# 2️-  Crie (ou ajuste) o arquivo terraform.tfvars com os valores desejados
+# 2️⃣  Crie (ou ajuste) o arquivo terraform.tfvars com os valores desejados
 cat > terraform.tfvars <<EOF
 admin_username = "azureuser"
 admin_password = "SuaSenhaSegura123!"
 EOF
 
-# 3️-  Inicialize o provider e baixe plugins
+# 3️⃣  Inicialize o provider e baixe plugins
 terraform init
 
-# 4️-  Visualize o que será criado
+# 4️⃣  Visualize o que será criado
 terraform plan -var-file="terraform.tfvars"
 
-# 5️-  Aplique a infraestrutura
+# 5️⃣  Aplique a infraestrutura
 terraform apply -var-file="terraform.tfvars"
 # Digite "yes" quando solicitado
 
-
-## Saída Esperada
+## Saída Esperada ✅
 Apply complete! Resources: X added, 0 changed, 0 destroyed.
 
 Outputs:
@@ -91,8 +91,7 @@ Com o IP exibido, conecte‑se via RDP: Ex.: mstsc /v:20.45.123.89
 Usuário: o definido em admin_username
 Senha: a que você informou em terraform.tfvars
 
-
-## custom_script.ps1
+## custom_script.ps1 
 O script é copiado para C:\Temp\custom_script.ps1 e executado logo após a VM estar pronta (via VM Extension ou provisioner WinRM, conforme configurado em main.tf).
 
 Este script é transferido automaticamente para a VM e executado no provisionamento.
@@ -108,28 +107,28 @@ Instalação do IIS para teste rápido de serviço web.
 
 ## Boas práticas 
      
-Segurança de credenciais:	      
+# Segurança de credenciais:
 Armazene a senha em Azure Key Vault e recupere‑a com azurerm_key_vault_secret.
 
-Controle de acesso de rede:
+# Controle de acesso de rede:
 Crie um Network Security Group (NSG) permitindo RDP apenas de IPs confiáveis.
 
-Tagging:
+# Tagging:
 Adicione tags como environment = "dev" e owner = "team-iaas" a todos os recursos.
 
-Backup:
+# Backup:
 Habilite Azure Backup para o disco OS.
 
-Monitoramento:
+# Monitoramento:
 Envie logs de diagnóstico da VM e do NSG para um Log Analytics Workspace.
 
-Escalabilidade:
+# Escalabilidade:
 Caso precise de múltiplas instâncias, migre para um Virtual Machine Scale Set.
 
-Patch Management:
+# Patch Management:
 Use Update Management (Azure Automation) para aplicar patches automaticamente.
 
-Linux:
+# Linux:
 Troque azurerm_windows_virtual_machine por azurerm_linux_virtual_machine e converta custom_script.ps1 para Bash.
 
 ## 📝 Licença
