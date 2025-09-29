@@ -108,14 +108,29 @@ Instalação do IIS para teste rápido de serviço web.
 
 ## Boas práticas 
      
-Segurança de credenciais:	      Armazene a senha em Azure Key Vault e recupere‑a com azurerm_key_vault_secret.
-Controle de acesso de rede:	    Crie um Network Security Group (NSG) permitindo RDP apenas de IPs confiáveis.
-Tagging:                        Adicione tags como environment = "dev" e owner = "team-iaas" a todos os recursos.
-Backup:	                        Habilite Azure Backup para o disco OS.
-Monitoramento:                  Envie logs de diagnóstico da VM e do NSG para um Log Analytics Workspace.
-Escalabilidade:	                Caso precise de múltiplas instâncias, migre para um Virtual Machine Scale Set.
-Patch Management:	              Use Update Management (Azure Automation) para aplicar patches automaticamente.
-Linux:                          Troque azurerm_windows_virtual_machine por azurerm_linux_virtual_machine e converta custom_script.ps1 para Bash.
+Segurança de credenciais:	      
+Armazene a senha em Azure Key Vault e recupere‑a com azurerm_key_vault_secret.
+
+Controle de acesso de rede:
+Crie um Network Security Group (NSG) permitindo RDP apenas de IPs confiáveis.
+
+Tagging:
+Adicione tags como environment = "dev" e owner = "team-iaas" a todos os recursos.
+
+Backup:
+Habilite Azure Backup para o disco OS.
+
+Monitoramento:
+Envie logs de diagnóstico da VM e do NSG para um Log Analytics Workspace.
+
+Escalabilidade:
+Caso precise de múltiplas instâncias, migre para um Virtual Machine Scale Set.
+
+Patch Management:
+Use Update Management (Azure Automation) para aplicar patches automaticamente.
+
+Linux:
+Troque azurerm_windows_virtual_machine por azurerm_linux_virtual_machine e converta custom_script.ps1 para Bash.
 
 ## 📝 Licença
 Este exemplo está disponibilizado “as‑is” sob a licença MIT. Consulte o arquivo LICENSE para detalhes e sinta‑se à vontade para adaptar o código às políticas de segurança da sua organização.
