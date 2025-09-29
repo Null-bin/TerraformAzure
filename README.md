@@ -8,9 +8,13 @@ Este repositório contém um conjunto de arquivos Terraform para aprovisionar um
 
 azure-iaas/
 │
+
 ├── main.tf # Infraestrutura Azure: RG, VNET, NIC, VM
+
 ├── variables.tf # Variáveis parametrizáveis
+
 ├── outputs.tf # Saídas importantes (ex: IP público)
+
 └── custom_script.ps1 # Script PowerShell executado na inicialização
 
 Copiar código
