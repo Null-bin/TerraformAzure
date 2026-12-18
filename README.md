@@ -1,148 +1,65 @@
-# AzureTerraform 
+# TerraformAzure: VM Windows endurecida no Azure
 
-Provisionamento de uma VM IaaS no Azure (Região Brazil South – São Paulo)
+[![terraform-ci](https://github.com/Null-bin/TerraformAzure/actions/workflows/terraform-ci.yml/badge.svg)](https://github.com/Null-bin/TerraformAzure/actions/workflows/terraform-ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-Este repositório contém um conjunto de arquivos **Terraform** que criam, configuram e post‑configuram uma máquina virtual **Windows** no Microsoft Azure, utilizando disco **Premium SSD**.  
-A VM recebe hostname, pasta compartilhada e o IIS pré‑instalado por meio de um script **PowerShell** executado na inicialização.
+Provisiona uma VM **Windows Server 2022** em **Brazil South**, com disco Premium SSD, **Trusted Launch** (Secure Boot + vTPM), NSG restritivo e pós-configuração via **Custom Script Extension**, sem portas de gerenciamento expostas.
 
-## 📂 Estrutura do projeto
+## O que é criado
 
+| Recurso | Detalhe |
+|---|---|
+| Resource Group, VNet e Subnet | `10.0.0.0/16` / `10.0.1.0/24` |
+| **NSG** na subnet | RDP (3389) **somente** de `allowed_rdp_cidrs`; HTTP (80) opcional de `allowed_http_cidrs`; o resto é negado |
+| VM Windows (`Standard_D2s_v3`) | Gen2, Secure Boot, vTPM, atualizações automáticas, Premium SSD 128 GB |
+| Senha do administrador | Gerada pelo Terraform (`random_password`, 24 caracteres), ou informada por você |
+| Custom Script Extension | Cria `C:\Dados`, compartilha com privilégio mínimo e instala o IIS |
 
+## Decisões de segurança
 
-│ azure-iaas/
+- **Nenhuma senha no código.** Por padrão o Terraform gera uma senha forte, que fica só no state.
+- **Sem WinRM na internet.** A versão anterior usava provisioner WinRM em HTTP (5985) pelo IP público. Agora o script roda pelo agente da VM, enviado criptografado em `protected_settings`.
+- **RDP restrito por IP.** `allowed_rdp_cidrs` é obrigatório e rejeita `0.0.0.0/0`.
+- **Compartilhamento com privilégio mínimo.** Administradores têm controle total, usuários autenticados só leitura (antes era `Everyone: FullAccess`), e o SMB é criptografado.
+- **Hostname definido pelo Terraform** (`computer_name`), sem `Rename-Computer -Restart` no meio do script.
 
-├── main.tf # Infraestrutura Azure: RG, VNET, NIC, VM
+## Como usar
 
-├── variables.tf # Variáveis parametrizáveis
-
-├── outputs.tf # Saídas importantes (ex: IP público)
-
-└── custom_script.ps1 # Script PowerShell executado na VM
-
-
-
-## 📝 O que este pacote faz
-
-| Recurso | O que acontece |
-|---------|----------------|
-| **Resource Group** e **Virtual Network** | São criados com sub‑rede única. |
-| **VM Windows** (Standard _D2s_v3_) | Disco OS **Premium SSD** de 128 GB. |
-| **Hostname** | Alterado para `SRV-SAO-PAULO`. |
-| **Pasta compartilhada** | `C:\Dados` criada e compartilhada como `\\SRV-SAO-PAULO\Dados`. |
-| **IIS** | Instalado como feature extra, permitindo teste rápido de um site web. |
-| **IP público** | Exportado via `terraform output vm_public_ip`. |
-
-
-## 🔧 Pré-requisitos
-
-| Item | Detalhe |
-|------|---------|
-| Conta Azure | Permissões para criar RG, VNet, NIC, VM e extensões. |
-| Terraform | Versão **≥ 1.3** (verifique com `terraform -v`). |
-| Azure CLI | Instalado e autenticado (`az login`). |
-| PowerShell | Para revisar/ajustar o script localmente (PowerShell 7+ recomendado). |
-| (Opcional) Azure Key Vault | Para armazenar a senha do administrador de forma segura. |
-
-
-
-## ⚙️ Variáveis principais (`variables.tf`)
-
-| Variável | Descrição | Exemplo |
-|----------|-----------|---------|
-| `admin_username` | Usuário administrador da VM. | `azureuser` |
-| `admin_password` | Senha do administrador (alterar antes de usar). | `P@ssword123456!` |
-| `region` | Região Azure onde o recurso será criado. | `Brazil South` |
-| `vm_size` | SKU da VM. | `Standard_D2s_v3` |
-| `disk_size_gb` | Tamanho do disco OS (GB). | `128` |
-| `vm_name` | Nome lógico da VM (usado também como hostname). | `srv-sao-paulo` |
-
-> **Importante:** nunca commit a senha em repositórios públicos. Em produção, recupere‑a de um **Key Vault** ou de variáveis de ambiente.
-
-
-## 🕹️ Como usar
-
-# 1️⃣  Clone o repositório ou copie os arquivos para uma pasta local
-git clone https://github.com/seu-usuario/azure-iaas.git
-cd azure-iaas
-
-# 2️⃣  Crie (ou ajuste) o arquivo terraform.tfvars com os valores desejados
-cat > terraform.tfvars <<EOF
-admin_username = "azureuser"
-admin_password = "SuaSenhaSegura123!"
-EOF
-
-# 3️⃣  Inicialize o provider e baixe plugins
+```bash
+cp terraform.tfvars.example terraform.tfvars   # informe seu IP em allowed_rdp_cidrs
 terraform init
+terraform plan
+terraform apply
 
-# 4️⃣  Visualize o que será criado
-terraform plan -var-file="terraform.tfvars"
+terraform output vm_public_ip
+terraform output -raw vm_admin_password
+```
 
-# 5️⃣  Aplique a infraestrutura
-terraform apply -var-file="terraform.tfvars"
-# Digite "yes" quando solicitado
+Conecte com `mstsc /v:<vm_public_ip>`.
 
-## Saída Esperada ✅
-Apply complete! Resources: X added, 0 changed, 0 destroyed.
+## Variáveis principais
 
-Outputs:
-vm_public_ip = 20.45.123.89
+| Variável | Obrigatória | Padrão |
+|---|---|---|
+| `allowed_rdp_cidrs` | **sim** | – |
+| `allowed_http_cidrs` | não | `[]` (HTTP fechado) |
+| `admin_password` | não | gerada automaticamente |
+| `admin_username` | não | `azureadmin` |
+| `vm_size` | não | `Standard_D2s_v3` |
+| `computer_name` | não | `SRV-SAO-PAULO` |
 
-Com o IP exibido, conecte‑se via RDP: Ex.: mstsc /v:20.45.123.89
-Usuário: o definido em admin_username
-Senha: a que você informou em terraform.tfvars
+## CI/CD
 
-## custom_script.ps1 
-O script é copiado para C:\Temp\custom_script.ps1 e executado logo após a VM estar pronta (via VM Extension ou provisioner WinRM, conforme configurado em main.tf).
+Cada push e PR executa `terraform fmt`, `validate` e **Checkov**, com os resultados publicados no **GitHub Code Scanning** (SARIF). O Dependabot mantém providers e actions atualizados, e as actions são fixadas por SHA.
 
-Este script é transferido automaticamente para a VM e executado no provisionamento.
-Ele realiza:
+Exceções do Checkov ficam documentadas no próprio código (`#checkov:skip=...` com justificativa).
 
-Alteração do hostname para SRV-SAO-PAULO.
+## Para produção
 
-Criação da pasta C:\Dados.
+- Troque o IP público por **Azure Bastion** ou acesso Just-in-Time do Defender for Cloud.
+- Use backend remoto para o state (Storage Account com criptografia, RBAC e lock).
+- Habilite *encryption at host*, Azure Backup e envio de logs para o Log Analytics.
 
-Compartilhamento da pasta como \\<hostname>\Dados.
+## Licença
 
-Instalação do IIS para teste rápido de serviço web.
-
-# Boas práticas 
-     
-## Segurança de credenciais:
-Armazene a senha em Azure Key Vault e recupere‑a com azurerm_key_vault_secret.
-
-## Controle de acesso de rede:
-Crie um Network Security Group (NSG) permitindo RDP apenas de IPs confiáveis.
-
-## Tagging:
-Adicione tags como environment = "dev" e owner = "team-iaas" a todos os recursos.
-
-## Backup:
-Habilite Azure Backup para o disco OS.
-
-## Monitoramento:
-Envie logs de diagnóstico da VM e do NSG para um Log Analytics Workspace.
-
-## Escalabilidade:
-Caso precise de múltiplas instâncias, migre para um Virtual Machine Scale Set.
-
-## Patch Management:
-Use Update Management (Azure Automation) para aplicar patches automaticamente.
-
-## Linux:
-Troque azurerm_windows_virtual_machine por azurerm_linux_virtual_machine e converta custom_script.ps1 para Bash.
-
-# 📝 Licença
-Este exemplo está disponibilizado “as‑is” sob a licença MIT. Consulte o arquivo LICENSE para detalhes e sinta‑se à vontade para adaptar o código às políticas de segurança da sua organização.
-
-Links úteis
-Provider AzureRM – Terraform Registry: 
-https://registry.terraform.io/providers/hashicorp/azurerm/latest
-
-Documentação oficial da Azure CLI: 
-https://learn.microsoft.com/pt-br/cli/azure/?view=azure-cli-latest
-
-Guia de extensões de máquinas virtuais (Custom Script Extension):
-https://learn.microsoft.com/pt-br/azure/virtual-machines/extensions/custom-script-windows
-
-Azure Key Vault – gerenciamento de segredos:
-https://learn.microsoft.com/pt-br/azure/key-vault/secrets/
+[MIT](LICENSE)

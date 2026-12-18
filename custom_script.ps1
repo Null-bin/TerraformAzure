@@ -1,36 +1,38 @@
 # ==============================
 # custom_script.ps1
+# Executado pela Custom Script Extension (como SYSTEM) após o provisionamento.
+# O hostname já é definido pelo Terraform (computer_name), então o script
+# não reinicia a VM no meio da execução.
 # ==============================
-# 1️ Altera o hostname
-$desiredHostname = "SRV-SAO-PAULO"
-Rename-Computer -NewName $desiredHostname -Force -Restart
+$ErrorActionPreference = 'Stop'
 
-# 2️ Cria pasta de dados
-$folderPath = "C:\Dados"
-if (-Not (Test-Path -Path $folderPath)) {
+# 1. Cria a pasta de dados
+$folderPath = 'C:\Dados'
+if (-not (Test-Path -Path $folderPath)) {
     New-Item -Path $folderPath -ItemType Directory | Out-Null
-    Write-Host "Pasta $folderPath criada."
+    Write-Output "Pasta $folderPath criada."
 } else {
-    Write-Host "Pasta $folderPath já existe."
+    Write-Output "Pasta $folderPath já existe."
 }
 
-# 3️ Compartilha a pasta (permite acesso total)
-$shareName = "Dados"
-if (-Not (Get-SmbShare -Name $shareName -ErrorAction SilentlyContinue)) {
-    New-SmbShare -Name $shareName -Path $folderPath -FullAccess "Everyone"
-    Write-Host "Compartilhamento $shareName criado."
+# 2. Compartilha a pasta com privilégio mínimo
+#    Administradores: controle total | Usuários autenticados: somente leitura
+#    (nada de "Everyone/FullAccess")
+$shareName = 'Dados'
+if (-not (Get-SmbShare -Name $shareName -ErrorAction SilentlyContinue)) {
+    New-SmbShare -Name $shareName -Path $folderPath `
+        -FullAccess 'BUILTIN\Administrators' `
+        -ReadAccess 'NT AUTHORITY\Authenticated Users' `
+        -EncryptData $true | Out-Null
+    Write-Output "Compartilhamento $shareName criado."
 } else {
-    Write-Host "Compartilhamento $shareName já existe."
+    Write-Output "Compartilhamento $shareName já existe."
 }
 
-# 4️ Instala o IIS (Feature opcional)
-Write-Host "Instalando IIS..."
-Install-WindowsFeature -Name Web-Server -IncludeManagementTools
-
-# 5️ (Opcional) cria um site teste no IIS apontando para C:\Dados
-Import-Module WebAdministration
-$siteName = "SiteTeste"
-if (-Not (Get-Website -Name $siteName -ErrorAction SilentlyContinue)) {
-    New-Item -Path "IIS:\Sites\$siteName" -PhysicalPath $folderPath -BindingInformation "*:80:"
-    Write-Host "Site $siteName criado."
+# 3. Instala o IIS (site padrão na porta 80; a pasta de dados NÃO é publicada na web)
+if (-not (Get-WindowsFeature -Name Web-Server).Installed) {
+    Write-Output 'Instalando IIS...'
+    Install-WindowsFeature -Name Web-Server -IncludeManagementTools | Out-Null
 }
+
+Write-Output 'Pós-configuração concluída.'
