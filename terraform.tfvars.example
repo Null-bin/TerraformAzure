@@ -1,0 +1,10 @@
+# Copie para terraform.tfvars e ajuste. O terraform.tfvars está no .gitignore.
+
+# Obrigatório: seu IP público (descubra com: curl ifconfig.me)
+allowed_rdp_cidrs = ["203.0.113.10/32"]
+
+# Opcional: libera o IIS (porta 80) para estes IPs
+# allowed_http_cidrs = ["203.0.113.10/32"]
+
+# Opcional: deixe comentado para o Terraform gerar uma senha forte
+# admin_password = ""
